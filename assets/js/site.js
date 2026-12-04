@@ -166,6 +166,32 @@
     var img = $("img", main);
     var cap = $("figcaption", main);
     var buttons = $$(".thumbs button");
+    var video = null;   // made the first time a film thumbnail is picked
+
+    function showVideo(btn) {
+      var src = btn.getAttribute("data-video");
+      if (!src) {
+        if (video) { video.pause(); video.hidden = true; }
+        main.classList.remove("is-video");
+        return;
+      }
+      if (!video) {
+        video = document.createElement("video");
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = "none";
+        main.appendChild(video);
+      }
+      if (video.getAttribute("src") !== src) {
+        video.poster = btn.getAttribute("data-src");
+        video.src = src;
+      }
+      video.setAttribute("aria-label", btn.getAttribute("data-alt") || "");
+      video.hidden = false;
+      main.classList.add("is-video");
+      var playing = video.play();
+      if (playing && playing.catch) playing.catch(function () {});   // blocked: the controls are there
+    }
 
     function show(btn) {
       buttons.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
@@ -173,6 +199,7 @@
       img.alt = btn.getAttribute("data-alt") || "";
       if (cap) cap.textContent = btn.getAttribute("data-caption") || "";
       main.classList.toggle("is-sheet", btn.classList.contains("is-sheet"));
+      showVideo(btn);
       // the 3D model (viewer3d.js), drawn over the photo once it has loaded
       main.classList.toggle("is-3d", btn.hasAttribute("data-viewer"));
       main.dispatchEvent(new CustomEvent("atl:gallery"));
