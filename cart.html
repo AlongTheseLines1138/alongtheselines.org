@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en" data-root="">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cart | Along These Lines</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f3eee3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1720" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400..700&display=swap">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Along These Lines, home">
+      <svg class="brand-mark" viewBox="5 7 54 46" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="currentColor" stroke-width="1.4" opacity=".4">
+          <path d="M32 7V53"/>
+          <path d="M6 50H58"/>
+        </g>
+        <path d="M6 36H58" style="stroke:var(--red)" stroke-width="2.6"/>
+        <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M32 50C43 50 49.5 47 51.5 39C53 33 53 23 54.5 14.5"/>
+          <path d="M32 50C34.5 46 39 37 42 28C44 22 45.5 16 47.5 9.5"/>
+          <path d="M32 50C21 50 14.5 47 12.5 39C11 33 11 23 9.5 14.5"/>
+          <path d="M32 50C25.5 49.5 21 46 19.5 40C18 34 18 26 17 18"/>
+        </g>
+      </svg>
+      <span><span class="brand-name">Along These Lines</span><span class="brand-place">Model boat kits &middot; Port Townsend, WA</span></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="visually-hidden">Menu</span>
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="1.6"/></svg>
+    </button>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <a href="kits.html">Kits</a>
+      <a href="kits/downeast-lobster-boat/index.html">The Lobster Boat</a>
+      <a href="kits/gig-harbor-purse-seiner/index.html">The Seiner</a>
+      <a href="workshop.html">Workshop</a>
+      <a class="cart-link" href="cart.html" aria-current="page" data-cart-label>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        Cart <span class="cart-count" data-cart-count data-count="0">0</span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Cart</p>
+      <h1>Your order</h1>
+    </div>
+  </header>
+
+  <div class="wrap" id="cart-root">
+    <div class="empty" id="cart-empty" hidden>
+      <h2>Nothing on the bench yet</h2>
+      <p>Your cart is empty. The Downeast Lobster Boat comes as a plywood kit or as laser cut files.</p>
+      <p class="hero-actions"><a class="btn btn--primary" href="kits/downeast-lobster-boat/index.html">See the lobster boat</a><a class="btn btn--ghost" href="kits.html">All kits</a></p>
+    </div>
+
+    <div class="cart-layout" id="cart-filled" hidden>
+      <section aria-labelledby="lines-h">
+        <h2 id="lines-h" class="visually-hidden">Items</h2>
+        <ul class="cart-lines" id="cart-lines"></ul>
+        <p class="mt-2"><a class="link-arrow" href="kits.html">Keep shopping</a></p>
+      </section>
+
+      <aside class="summary" aria-labelledby="summary-h">
+        <h2 id="summary-h">Order summary</h2>
+        <div class="row"><span>Subtotal</span><span id="cart-subtotal">$0</span></div>
+        <div class="row" id="ship-row"><span>Shipping</span><span class="muted">Quoted by email</span></div>
+        <div class="row total"><span>Total before shipping</span><span id="cart-total">$0</span></div>
+        <p class="small muted" data-shipping-note></p>
+
+        <form id="order-form" class="form-grid" novalidate>
+          <h3 class="mt-1" style="margin-bottom:0">Send your order</h3>
+          <p class="small muted" style="margin:0">We'll reply to confirm your order with a payment link, shipping cost and delivery details.</p>
+          <div class="field">
+            <label for="f-name">Name</label>
+            <input id="f-name" name="name" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="f-email">Email</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div id="ship-fields" class="form-grid" style="margin-top:0">
+            <div class="field">
+              <label for="f-address">Street address</label>
+              <textarea id="f-address" name="address" autocomplete="street-address" rows="2" data-required></textarea>
+            </div>
+            <div class="field">
+              <label for="f-city">City</label>
+              <input id="f-city" name="city" autocomplete="address-level2" data-required>
+            </div>
+            <div class="form-grid" style="grid-template-columns:1fr 1fr;margin-top:0">
+              <div class="field">
+                <label for="f-region">State</label>
+                <input id="f-region" name="region" autocomplete="address-level1" data-required>
+              </div>
+              <div class="field">
+                <label for="f-postcode">ZIP code</label>
+                <input id="f-postcode" name="postcode" autocomplete="postal-code" data-required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="f-country">Country</label>
+              <input id="f-country" name="country" autocomplete="country-name" value="United States" data-required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-notes">Notes <span class="hint">(optional)</span></label>
+            <textarea id="f-notes" name="notes" rows="2"></textarea>
+          </div>
+          <button class="btn btn--primary btn--block" type="submit">Email my order</button>
+          <p class="small muted" style="margin:0">This opens your email app with the order filled in, addressed to <a data-order-email href="#"></a>. Nothing is charged until you approve the payment link we send back.</p>
+        </form>
+
+        <div class="order-sent notice" id="order-sent" role="status">
+          <p style="margin:0 0 8px"><strong>Your email app should have opened.</strong> If it didn't, copy the order below and email it to <a data-order-email href="#"></a>.</p>
+          <label class="visually-hidden" for="order-text">Order details</label>
+          <textarea id="order-text" rows="8" readonly style="width:100%;font:0.8rem/1.4 var(--f-mono);background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:8px"></textarea>
+          <button class="btn btn--ghost mt-1" type="button" id="copy-order">Copy order</button>
+        </div>
+      </aside>
+    </div>
+
+    <noscript><p class="notice">The cart needs JavaScript. You can also order by email: list the kits you'd like and we'll reply with a payment link.</p></noscript>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="titleblock">
+      <div>
+        <span class="label">Drawn by</span>
+        <span class="brand-name">Along These Lines</span>
+        <p class="small muted mt-1">Plank-on-frame model boat kits, drawn from full-size lines.</p>
+      </div>
+      <div>
+        <span class="label">Kits</span>
+        <a href="kits/downeast-lobster-boat/index.html">Downeast Lobster Boat</a>
+        <a href="kits/gig-harbor-purse-seiner/index.html">Gig Harbor Purse Seiner</a>
+        <a href="kits.html">All editions</a>
+        <a href="cart.html">Cart</a>
+      </div>
+      <div>
+        <span class="label">Build help</span>
+        <a href="kits/downeast-lobster-boat/manual-plywood.html">Lobster boat manual</a>
+        <a href="kits/gig-harbor-purse-seiner/manual-plywood.html">Seiner manual</a>
+        <a href="workshop.html#how">How a kit is drawn</a>
+      </div>
+      <div>
+        <span class="label">Drawn at</span>
+        Port Townsend, Washington
+        <span class="mono muted" style="display:block;margin:4px 0 6px">48&deg;07&prime;N 122&deg;46&prime;W</span>
+        <a data-order-email href="#"></a>
+      </div>
+    </div>
+    <div class="titleblock-foot">
+      <span>&copy; <span data-year>2026</span> Along These Lines</span>
+      <span>Scale: as noted</span>
+      <span>Sheet 1 of 1</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/catalog.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
