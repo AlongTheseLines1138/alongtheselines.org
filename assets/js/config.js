@@ -1,12 +1,11 @@
 /* Shop settings. Edit these before the site goes live. */
 window.ATL_CONFIG = {
-  // Order requests from the cart page are emailed here (the customer's own email app
+  // Order requests from the cart are emailed here (the customer's own email app
   // opens with the order filled in).
   orderEmail: "kris@alongtheselines.org",
 
-  // Shown on the cart page next to the order total.
-  shippingNote: "Shipping for the plywood kit is quoted by email before you pay. " +
-    "Digital editions are sent by email.",
+  // Shown in the cart under the order total.
+  shippingNote: "Shipping is quoted by email before you pay.",
 
   currency: "USD"
 

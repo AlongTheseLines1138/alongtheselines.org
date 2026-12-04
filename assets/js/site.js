@@ -1,5 +1,6 @@
-/* Along These Lines: navigation, cart (kept in this browser's localStorage),
-   product page edition picker and gallery, and the cart page's order request. */
+/* Along These Lines: navigation, the cart (kept in this browser's localStorage and
+   shown in a panel that slides in from the right on every page), the boat pages'
+   gallery and buy box, and the order request the cart sends by email. */
 (function () {
   "use strict";
 
@@ -40,6 +41,7 @@
     try { raw = JSON.parse(window.localStorage.getItem(KEY) || "[]"); }
     catch (e) { raw = memoryCart; }
     if (!Array.isArray(raw)) raw = [];
+    // anything no longer in the catalog (the old cut-file editions) drops out here
     return raw.filter(function (l) {
       return l && PRODUCTS[l.sku] && l.qty > 0;
     }).map(function (l) {
@@ -63,11 +65,10 @@
   }
 
   function setQty(sku, qty) {
-    var lines = readCart().map(function (l) {
+    writeCart(readCart().map(function (l) {
       if (l.sku === sku) l.qty = Math.min(99, Math.max(1, qty));
       return l;
-    });
-    writeCart(lines);
+    }));
   }
 
   function removeLine(sku) {
@@ -84,8 +85,10 @@
       el.textContent = n;
       el.setAttribute("data-count", n);
     });
-    $$("[data-cart-label]").forEach(function (el) {
-      el.setAttribute("aria-label", "Cart, " + n + (n === 1 ? " item" : " items"));
+    $$("[data-cart-open]").forEach(function (el) {
+      if (el.classList.contains("cart-link")) {
+        el.setAttribute("aria-label", "Cart, " + n + (n === 1 ? " kit" : " kits"));
+      }
     });
   }
 
@@ -101,10 +104,15 @@
       document.body.appendChild(t);
     }
     t.innerHTML = html;
-    // next frame so the transition runs
     requestAnimationFrame(function () { t.classList.add("is-shown"); });
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.classList.remove("is-shown"); }, 4200);
+  }
+
+  function added(sku, qty) {
+    addToCart(sku, qty);
+    toast("Added " + (qty > 1 ? qty + " × " : "") + esc(PRODUCTS[sku].design) +
+      ' <button type="button" data-cart-open>View cart</button>');
   }
 
   // ------------------------------------------------------------ shared bits
@@ -112,16 +120,17 @@
     var btn = $(".nav-toggle");
     var nav = $("#site-nav");
     if (!btn || !nav) return;
+    function close() {
+      nav.classList.remove("is-open");
+      btn.setAttribute("aria-expanded", "false");
+    }
     btn.addEventListener("click", function () {
       var open = nav.classList.toggle("is-open");
       btn.setAttribute("aria-expanded", open ? "true" : "false");
     });
+    nav.addEventListener("click", function (e) { if (e.target.closest("a, button")) close(); });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && nav.classList.contains("is-open")) {
-        nav.classList.remove("is-open");
-        btn.setAttribute("aria-expanded", "false");
-        btn.focus();
-      }
+      if (e.key === "Escape" && nav.classList.contains("is-open")) { close(); btn.focus(); }
     });
   }
 
@@ -145,42 +154,15 @@
     $$("[data-add]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var sku = btn.getAttribute("data-add");
-        if (!PRODUCTS[sku]) return;
-        addToCart(sku, 1);
-        toast("Added " + esc(PRODUCTS[sku].edition) + ' <a href="' + ROOT + 'cart.html">View cart</a>');
+        if (PRODUCTS[sku]) added(sku, 1);
       });
     });
   }
 
-  function initTabs() {
-    $$("[role='tablist']").forEach(function (list) {
-      var tabs = $$("[role='tab']", list);
-      function select(tab, focus) {
-        tabs.forEach(function (t) {
-          var on = t === tab;
-          t.setAttribute("aria-selected", on ? "true" : "false");
-          t.tabIndex = on ? 0 : -1;
-          var panel = document.getElementById(t.getAttribute("aria-controls"));
-          if (panel) panel.hidden = !on;
-        });
-        if (focus) tab.focus();
-      }
-      tabs.forEach(function (tab, i) {
-        tab.addEventListener("click", function () { select(tab); });
-        tab.addEventListener("keydown", function (e) {
-          var j = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : null;
-          if (j === null) return;
-          e.preventDefault();
-          select(tabs[(j + tabs.length) % tabs.length], true);
-        });
-      });
-    });
-  }
-
-  // ------------------------------------------------------------ product page
+  // ------------------------------------------------------------ boat page
   function initGallery() {
     var main = $(".gallery-main");
-    if (!main) return null;
+    if (!main) return;
     var img = $("img", main);
     var cap = $("figcaption", main);
     var buttons = $$(".thumbs button");
@@ -190,112 +172,140 @@
       img.src = btn.getAttribute("data-src");
       img.alt = btn.getAttribute("data-alt") || "";
       if (cap) cap.textContent = btn.getAttribute("data-caption") || "";
-      main.classList.toggle("is-dark", btn.classList.contains("is-dark"));
       main.classList.toggle("is-sheet", btn.classList.contains("is-sheet"));
       // the 3D model (viewer3d.js), drawn over the photo once it has loaded
       main.classList.toggle("is-3d", btn.hasAttribute("data-viewer"));
       main.dispatchEvent(new CustomEvent("atl:gallery"));
     }
     buttons.forEach(function (b) { b.addEventListener("click", function () { show(b); }); });
-    return {
-      showEdition: function (sku) {
-        var b = buttons.filter(function (x) { return x.getAttribute("data-edition") === sku; })[0];
-        if (b) show(b);
-      }
-    };
   }
 
   function initBuyBox() {
     var form = $("#buy");
     if (!form) return;
-    var gallery = initGallery();
+    var sku = form.getAttribute("data-sku");
+    var p = PRODUCTS[sku];
+    if (!p) return;
     var qtyInput = $("input[name='qty']", form);
-    var addBtn = $("[data-add-selected]", form);
 
-    function selected() {
-      var r = $("input[name='edition']:checked", form);
-      return r ? r.value : null;
-    }
     function qty() {
       var n = parseInt(qtyInput.value, 10);
       return isNaN(n) ? 1 : Math.min(99, Math.max(1, n));
     }
-    function refresh(fromUser) {
-      var sku = selected();
-      var p = PRODUCTS[sku];
-      if (!p) return;
-      $$("[data-edition-panel]").forEach(function (el) {
-        el.hidden = el.getAttribute("data-edition-panel") !== sku;
-      });
-      $$("[data-selected-price]").forEach(function (el) { el.textContent = money(p.price * qty()); });
-      if (gallery && fromUser) gallery.showEdition(sku);
-      if (fromUser && window.history && history.replaceState) {
-        var u = new URL(window.location.href);
-        u.searchParams.set("edition", sku);
-        history.replaceState(null, "", u);
-      }
+    function refresh() {
+      $$("[data-selected-price]", form).forEach(function (el) { el.textContent = money(p.price * qty()); });
     }
-
-    // ?edition=sku in the address picks the edition
-    var want = new URLSearchParams(window.location.search).get("edition");
-    var radio = want && $("input[name='edition'][value='" + want.replace(/[^a-z0-9-]/gi, "") + "']", form);
-    if (radio) {
-      radio.checked = true;
-      if (gallery) gallery.showEdition(want);
-    }
-
-    $$("input[name='edition']", form).forEach(function (r) {
-      r.addEventListener("change", function () { refresh(true); });
-    });
     $$("[data-qty-step]", form).forEach(function (b) {
       b.addEventListener("click", function () {
         qtyInput.value = Math.min(99, Math.max(1, qty() + parseInt(b.getAttribute("data-qty-step"), 10)));
-        refresh(false);
+        refresh();
       });
     });
-    qtyInput.addEventListener("input", function () { refresh(false); });
-    qtyInput.addEventListener("blur", function () { qtyInput.value = qty(); refresh(false); });
-
+    qtyInput.addEventListener("input", refresh);
+    qtyInput.addEventListener("blur", function () { qtyInput.value = qty(); refresh(); });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var sku = selected();
-      if (!PRODUCTS[sku]) return;
-      addToCart(sku, qty());
-      toast("Added " + qty() + " × " + esc(PRODUCTS[sku].edition) +
-        ' <a href="' + ROOT + 'cart.html">View cart</a>');
+      added(sku, qty());
     });
-    if (addBtn) addBtn.disabled = false;
-    refresh(false);
+    refresh();
   }
 
-  // ------------------------------------------------------------ cart page
-  function initCartPage() {
-    var root = $("#cart-root");
-    if (!root) return;
-    var list = $("#cart-lines");
-    var empty = $("#cart-empty");
-    var filled = $("#cart-filled");
-    var form = $("#order-form");
-    var shipFields = $("#ship-fields");
+  // ------------------------------------------------------------ cart panel
+  var ICON_CLOSE = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6"/></svg>';
+
+  function field(id, name, label, attrs, textarea) {
+    return '<div class="field"><label for="' + id + '">' + label + "</label>" +
+      (textarea
+        ? '<textarea id="' + id + '" name="' + name + '" ' + attrs + "></textarea>"
+        : '<input id="' + id + '" name="' + name + '" ' + attrs + ">") +
+      "</div>";
+  }
+
+  function drawerHTML() {
+    return [
+      '<div class="drawer-scrim" data-cart-close></div>',
+      '<section class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="cart-h" tabindex="-1">',
+      '<header class="drawer-head"><h2 id="cart-h">Your order</h2>',
+      '<button type="button" class="drawer-close" data-cart-close aria-label="Close the cart">' + ICON_CLOSE + "</button></header>",
+      '<div class="drawer-body">',
+
+      '<div class="empty" id="cart-empty">',
+      "<p>Nothing on the bench yet.</p>",
+      '<ul class="cart-picks">',
+      Object.keys(PRODUCTS).map(function (sku) {
+        var p = PRODUCTS[sku];
+        return '<li><a href="' + ROOT + esc(p.url) + '"><img src="' + ROOT + esc(p.image) + '" alt="">' +
+          "<span><strong>" + esc(p.design) + "</strong>" + esc(p.scale) + " · " + money(p.price) + "</span></a></li>";
+      }).join(""),
+      "</ul></div>",
+
+      '<div id="cart-filled" hidden>',
+      '<ul class="cart-lines" id="cart-lines"></ul>',
+      '<div class="summary-rows">',
+      '<div class="row"><span>Kits</span><span id="cart-subtotal">$0</span></div>',
+      '<div class="row"><span>Shipping</span><span class="muted">Quoted by email</span></div>',
+      '<div class="row total"><span>Total before shipping</span><span id="cart-total">$0</span></div>',
+      '<p class="small muted">' + esc(CFG.shippingNote || "") + "</p>",
+      "</div>",
+
+      '<form id="order-form" class="form-grid">',
+      '<h3>Send your order</h3>',
+      '<p class="small muted" style="margin:0">We\'ll reply to confirm it, with the shipping cost and a link to pay.</p>',
+      field("f-name", "name", "Name", 'autocomplete="name" required'),
+      field("f-email", "email", "Email", 'type="email" autocomplete="email" required'),
+      field("f-address", "address", "Street address", 'autocomplete="street-address" rows="2" required', true),
+      field("f-city", "city", "City", 'autocomplete="address-level2" required'),
+      '<div class="form-grid form-grid--2">',
+      field("f-region", "region", "State", 'autocomplete="address-level1" required'),
+      field("f-postcode", "postcode", "ZIP code", 'autocomplete="postal-code" required'),
+      "</div>",
+      field("f-country", "country", "Country", 'autocomplete="country-name" value="United States" required'),
+      field("f-notes", "notes", 'Notes <span class="hint">(optional)</span>', 'rows="2"', true),
+      '<button class="btn btn--primary btn--block" type="submit">Email my order</button>',
+      '<p class="small muted" style="margin:0">This opens your email app with the order filled in, addressed to ' +
+        '<a data-order-email href="#"></a>. Nothing is charged until you pay the link we send back.</p>',
+      "</form>",
+
+      '<div class="order-sent notice" id="order-sent" role="status">',
+      '<p style="margin:0 0 8px"><strong>Your email app should have opened.</strong> If it didn\'t, copy the order below and email it to <a data-order-email href="#"></a>.</p>',
+      '<label class="visually-hidden" for="order-text">Order details</label>',
+      '<textarea id="order-text" rows="8" readonly></textarea>',
+      '<button class="btn btn--ghost mt-1" type="button" id="copy-order">Copy order</button>',
+      "</div>",
+      "</div>",
+
+      "</div></section>"
+    ].join("");
+  }
+
+  function initCart() {
+    var drawer = document.createElement("div");
+    drawer.className = "drawer";
+    drawer.id = "cart";
+    drawer.hidden = true;
+    drawer.innerHTML = drawerHTML();
+    document.body.appendChild(drawer);
+
+    var panel = $(".drawer-panel", drawer);
+    var list = $("#cart-lines", drawer);
+    var form = $("#order-form", drawer);
+    var lastFocus = null;
 
     function render() {
       var lines = readCart();
-      empty.hidden = lines.length > 0;
-      filled.hidden = lines.length === 0;
+      $("#cart-empty", drawer).hidden = lines.length > 0;
+      $("#cart-filled", drawer).hidden = lines.length === 0;
       if (!lines.length) return;
       var subtotal = 0;
-      var physical = false;
       list.innerHTML = lines.map(function (l) {
         var p = PRODUCTS[l.sku];
         var total = p.price * l.qty;
         subtotal += total;
-        physical = physical || p.physical;
         return '<li class="cart-line" data-sku="' + esc(l.sku) + '">' +
-          '<a class="thumb' + (p.imageDark ? " is-dark" : "") + '" href="' + ROOT + esc(p.url) + '" tabindex="-1" aria-hidden="true">' +
-          '<img src="' + ROOT + esc(p.image) + '" alt="" loading="lazy"></a>' +
-          "<div><h3><a href=\"" + ROOT + esc(p.url) + '">' + esc(p.edition) + "</a></h3>" +
-          '<p class="meta">' + esc(p.design) + " · " + esc(p.scale) + " · " +
-          (p.physical ? "ships from Port Townsend" : "sent by email") + " · " + money(p.price) + " each</p>" +
+          '<a class="thumb" href="' + ROOT + esc(p.url) + '" tabindex="-1" aria-hidden="true">' +
+          '<img src="' + ROOT + esc(p.image) + '" alt=""></a>' +
+          '<div><h3><a href="' + ROOT + esc(p.url) + '">' + esc(p.design) + "</a></h3>" +
+          '<p class="meta">' + esc(p.edition) + " · " + esc(p.scale) + " · " + money(p.price) + " each</p>" +
           '<div class="controls"><div class="qty" role="group" aria-label="Quantity of ' + esc(productName(p)) + '">' +
           '<button type="button" data-step="-1" aria-label="One fewer">−</button>' +
           '<input type="number" inputmode="numeric" min="1" max="99" value="' + l.qty + '" aria-label="Quantity">' +
@@ -303,14 +313,52 @@
           '<button type="button" class="remove">Remove</button></div></div>' +
           '<div class="line-total">' + money(total) + "</div></li>";
       }).join("");
-      $("#cart-subtotal").textContent = money(subtotal);
-      $("#cart-total").textContent = money(subtotal);
-      $("#ship-row").hidden = !physical;
-      shipFields.hidden = !physical;
-      $$("input, textarea", shipFields).forEach(function (el) {
-        if (el.hasAttribute("data-required")) el.required = physical;
-      });
+      $("#cart-subtotal", drawer).textContent = money(subtotal);
+      $("#cart-total", drawer).textContent = money(subtotal);
     }
+
+    function open() {
+      if (!drawer.hidden) return;
+      lastFocus = document.activeElement;
+      render();
+      drawer.hidden = false;
+      document.documentElement.classList.add("drawer-open");
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { drawer.classList.add("is-open"); });
+      });
+      panel.focus();
+    }
+    function close() {
+      if (drawer.hidden) return;
+      drawer.classList.remove("is-open");
+      document.documentElement.classList.remove("drawer-open");
+      setTimeout(function () { drawer.hidden = true; }, 260);
+      if (window.location.hash === "#cart" && history.replaceState) {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    document.addEventListener("click", function (e) {
+      var opener = e.target.closest("[data-cart-open]");
+      if (opener) { e.preventDefault(); open(); return; }
+      if (e.target.closest("[data-cart-close]")) close();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (drawer.hidden) return;
+      if (e.key === "Escape") { close(); return; }
+      if (e.key !== "Tab") return;
+      // keep focus inside the panel while it's open
+      var f = $$("a[href], button, input, textarea", panel).filter(function (el) {
+        return !el.disabled && el.offsetParent !== null;
+      });
+      if (!f.length) return;
+      if (e.shiftKey && (document.activeElement === f[0] || document.activeElement === panel)) {
+        e.preventDefault(); f[f.length - 1].focus();
+      } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) {
+        e.preventDefault(); f[0].focus();
+      }
+    });
 
     list.addEventListener("click", function (e) {
       var li = e.target.closest(".cart-line");
@@ -320,10 +368,10 @@
       if (!line) return;
       if (e.target.closest(".remove")) {
         removeLine(sku);
-        toast("Removed " + esc(PRODUCTS[sku].edition));
+        panel.focus();
       } else if (e.target.closest("[data-step]")) {
         var step = parseInt(e.target.closest("[data-step]").getAttribute("data-step"), 10);
-        if (line.qty + step < 1) removeLine(sku);
+        if (line.qty + step < 1) { removeLine(sku); panel.focus(); }
         else setQty(sku, line.qty + step);
       }
     });
@@ -334,10 +382,10 @@
         setQty(li.getAttribute("data-sku"), isNaN(n) ? 1 : n);
       }
     });
-    document.addEventListener("atl:cart", render);
-    window.addEventListener("storage", function (e) { if (e.key === KEY) { updateBadges(); render(); } });
-
-    $$("[data-shipping-note]").forEach(function (el) { el.textContent = CFG.shippingNote || ""; });
+    document.addEventListener("atl:cart", function () { if (!drawer.hidden) render(); });
+    window.addEventListener("storage", function (e) {
+      if (e.key === KEY) { updateBadges(); if (!drawer.hidden) render(); }
+    });
 
     function orderText(data) {
       var lines = readCart();
@@ -349,14 +397,9 @@
         out.push(l.qty + " x " + productName(p) + " (" + l.sku + ") @ " + money(p.price) +
           " = " + money(p.price * l.qty));
       });
-      out.push("", "Subtotal: " + money(subtotal));
-      if (lines.some(function (l) { return PRODUCTS[l.sku].physical; })) {
-        out.push("Shipping: please quote");
-      }
+      out.push("", "Subtotal: " + money(subtotal), "Shipping: please quote");
       out.push("", "Name: " + data.name, "Email: " + data.email);
-      if (!shipFields.hidden) {
-        out.push("Ship to:", data.address, data.city + ", " + data.region + " " + data.postcode, data.country);
-      }
+      out.push("Ship to:", data.address, data.city + ", " + data.region + " " + data.postcode, data.country);
       if (data.notes) out.push("", "Notes: " + data.notes);
       return out.join("\n");
     }
@@ -371,36 +414,36 @@
       var href = "mailto:" + encodeURIComponent(to).replace(/%40/g, "@") +
         "?subject=" + encodeURIComponent("Order request from " + data.name) +
         "&body=" + encodeURIComponent(text);
-      $("#order-text").value = text;
-      $("#order-sent").classList.add("is-shown");
+      $("#order-text", drawer).value = text;
+      $("#order-sent", drawer).classList.add("is-shown");
       if (typeof CFG.submitOrder === "function") CFG.submitOrder(text, data, readCart());
       else window.location.href = href;
     });
 
-    var copyBtn = $("#copy-order");
-    if (copyBtn) {
-      copyBtn.addEventListener("click", function () {
-        var ta = $("#order-text");
-        var done = function () { copyBtn.textContent = "Copied"; };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(ta.value).then(done, function () { ta.select(); });
-        } else { ta.select(); try { document.execCommand("copy"); done(); } catch (err) { /* leave selected */ } }
-      });
-    }
+    var copyBtn = $("#copy-order", drawer);
+    copyBtn.addEventListener("click", function () {
+      var ta = $("#order-text", drawer);
+      var done = function () { copyBtn.textContent = "Copied"; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value).then(done, function () { ta.select(); });
+      } else { ta.select(); try { document.execCommand("copy"); done(); } catch (err) { /* leave selected */ } }
+    });
 
-    render();
+    // an address ending in #cart (and the old cart.html) opens the panel
+    if (window.location.hash === "#cart") open();
+    window.addEventListener("hashchange", function () { if (window.location.hash === "#cart") open(); });
   }
 
   // ------------------------------------------------------------ go
   function init() {
+    initCart();
     initNav();
     updateBadges();
     fillPrices();
     fillEmail();
     initQuickAdd();
-    initTabs();
+    initGallery();
     initBuyBox();
-    initCartPage();
     $$("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
