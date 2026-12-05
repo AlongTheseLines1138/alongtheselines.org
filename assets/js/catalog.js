@@ -9,7 +9,7 @@ window.ATL_CATALOG = {
       edition: "Laser-cut plywood kit",
       price: 145,
       scale: "1:36",
-      summary: "69 laser-cut, labelled parts in poplar plywood and basswood. 12.4 in long finished.",
+      summary: "129 laser-cut, labelled parts in poplar plywood and basswood. 12.4 in long finished.",
       image: "assets/img/renders/lobster-laser-hero.webp",
       url: "kits/downeast-lobster-boat/index.html"
     },
