@@ -134,6 +134,56 @@
     });
   }
 
+  // The light/dark switch. With nothing stored the site follows the browser's
+  // setting; a pick is kept in localStorage ("atl-theme", read early by each
+  // page's <head> so there's no flash), and picking the browser's own scheme
+  // again forgets it, so the site goes back to following the browser.
+  function initTheme() {
+    var KEY = "atl-theme";
+    var root = document.documentElement;
+    var btn = $("[data-theme-toggle]");
+    var dark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    var metas = $$('meta[name="theme-color"]');
+    var colour = {};
+    metas.forEach(function (m) {
+      m.setAttribute("data-auto", m.content);
+      colour[/dark/.test(m.media) ? "dark" : "light"] = m.content;
+    });
+
+    function picked() {
+      var t = root.getAttribute("data-theme");
+      return t === "light" || t === "dark" ? t : null;
+    }
+    function system() { return dark && dark.matches ? "dark" : "light"; }
+    function show() {
+      var t = picked();
+      metas.forEach(function (m) { m.content = t && colour[t] ? colour[t] : m.getAttribute("data-auto"); });
+      if (btn) btn.setAttribute("aria-pressed", (t || system()) === "dark" ? "true" : "false");
+    }
+    function set(t) {
+      if (t === system()) t = null;
+      if (t) root.setAttribute("data-theme", t);
+      else root.removeAttribute("data-theme");
+      try { t ? window.localStorage.setItem(KEY, t) : window.localStorage.removeItem(KEY); } catch (e) { /* private mode */ }
+      show();
+    }
+
+    if (btn) btn.addEventListener("click", function () {
+      set((picked() || system()) === "dark" ? "light" : "dark");
+    });
+    if (dark) {
+      if (dark.addEventListener) dark.addEventListener("change", show);
+      else if (dark.addListener) dark.addListener(show);
+    }
+    window.addEventListener("storage", function (e) {   // another tab flipped it
+      if (e.key !== KEY) return;
+      if (e.newValue === "light" || e.newValue === "dark") root.setAttribute("data-theme", e.newValue);
+      else root.removeAttribute("data-theme");
+      show();
+    });
+    show();
+  }
+
   function fillPrices() {
     $$("[data-price]").forEach(function (el) {
       var p = PRODUCTS[el.getAttribute("data-price")];
@@ -205,6 +255,54 @@
       main.dispatchEvent(new CustomEvent("atl:gallery"));
     }
     buttons.forEach(function (b) { b.addEventListener("click", function () { show(b); }); });
+    // kits/.../index.html#film (linked from the home page's teaser) opens on the film
+    if (location.hash === "#film") {
+      var film = buttons.filter(function (b) { return b.hasAttribute("data-video"); })[0];
+      if (film) show(film);
+    }
+  }
+
+  // ------------------------------------------------------------ home page teaser film
+  // Muted and looping. It loads nothing until it's nearly on screen, plays while it's in
+  // view, and pauses when it leaves. With reduced motion it waits for a press of Play.
+  function initTeaser() {
+    var video = $("[data-teaser]");
+    if (!video) return;
+    var toggle = $("[data-teaser-toggle]");
+    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var userPaused = still;
+    var inView = false;
+
+    function label() {
+      if (!toggle) return;
+      toggle.textContent = video.paused ? "Play" : "Pause";
+      toggle.setAttribute("aria-pressed", video.paused ? "true" : "false");
+    }
+    function play() {
+      var p = video.play();
+      if (p && p.catch) p.catch(function () { video.controls = true; });   // blocked: let them press play
+    }
+    video.addEventListener("play", label);
+    video.addEventListener("pause", label);
+    if (toggle) {
+      toggle.hidden = false;
+      label();
+      toggle.addEventListener("click", function () {
+        if (video.paused) { userPaused = false; play(); }
+        else { userPaused = true; video.pause(); }
+      });
+    }
+    if (!("IntersectionObserver" in window)) {
+      if (!userPaused) { video.preload = "auto"; play(); }
+      return;
+    }
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        inView = e.isIntersecting;
+        if (inView && !userPaused) play();
+        else if (!inView && !video.paused) video.pause();
+      });
+    }, { rootMargin: "200px 0px" }).observe(video);
   }
 
   function initBuyBox() {
@@ -463,6 +561,7 @@
 
   // ------------------------------------------------------------ go
   function init() {
+    initTheme();
     initCart();
     initNav();
     updateBadges();
@@ -470,6 +569,7 @@
     fillEmail();
     initQuickAdd();
     initGallery();
+    initTeaser();
     initBuyBox();
     $$("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
   }

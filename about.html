@@ -10,6 +10,7 @@
   <meta property="og:image" content="assets/img/renders/lobster-laser-skeleton.webp">
   <meta name="theme-color" content="#f3eee3" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1720" media="(prefers-color-scheme: dark)">
+  <script>/* a theme picked with the header switch; none: the browser's */try{var t=localStorage.getItem("atl-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
@@ -52,6 +53,11 @@
         Cart <span class="cart-count" data-cart-count data-count="0">0</span>
       </button>
     </nav>
+    <button class="theme-toggle" type="button" aria-pressed="false" data-theme-toggle>
+      <span class="visually-hidden">Dark mode</span>
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></g></svg>
+    </button>
   </div>
 </header>
 

@@ -10,6 +10,7 @@
   <meta property="og:image" content="../../assets/img/renders/seiner-painted-hero.webp">
   <meta name="theme-color" content="#f3eee3" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1720" media="(prefers-color-scheme: dark)">
+  <script>/* a theme picked with the header switch; none: the browser's */try{var t=localStorage.getItem("atl-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../../assets/img/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
@@ -52,6 +53,11 @@
         Cart <span class="cart-count" data-cart-count data-count="0">0</span>
       </button>
     </nav>
+    <button class="theme-toggle" type="button" aria-pressed="false" data-theme-toggle>
+      <span class="visually-hidden">Dark mode</span>
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></g></svg>
+    </button>
   </div>
 </header>
 
@@ -91,7 +97,7 @@
           <li><button type="button" aria-pressed="false" class="is-sheet"
             data-src="../../assets/img/sheets/seiner-laser-planks.png"
             data-alt="Preview of one of the kit's sheets: every strake's planks and the bulwarks, each part labelled, with the waterline engraved."
-            data-caption="One of the kit's six sheets (preview)">
+            data-caption="One of the kit's four sheets (preview)">
             <img src="../../assets/img/sheets/seiner-laser-planks.png" alt="" loading="lazy"><span class="visually-hidden">Kit sheet</span></button></li>
           <li><button type="button" aria-pressed="false"
             data-src="../../assets/img/renders/seiner-painted-quarter.webp"
@@ -114,10 +120,10 @@
 
         <div class="buy-price">
           <span class="price" data-price="seiner-plywood">$185</span>
-          <span class="what">Laser-cut plywood kit<small>16.0 in long finished &middot; intermediate to advanced &middot; 45 to 70 hours</small></span>
+          <span class="what">Laser-cut plywood kit<small><span data-fact="seiner.length_in">16.0</span> in long finished &middot; intermediate to advanced &middot; 45 to 70 hours</small></span>
         </div>
         <ul class="includes">
-          <li>141 laser-cut parts on 6 sheets of 1.5 mm poplar plywood and 0.8 mm basswood, with a stand to build her on</li>
+          <li><span data-fact="seiner.parts">139</span> laser-cut parts on <span data-fact="seiner.sheets">4</span> sheets of 1.5 mm poplar plywood and 0.8 mm basswood, with a stand to build her on</li>
           <li>Every part engraved with the name the manual uses</li>
           <li>The waterline and boot-top engraved to paint to; a planked deck with the outlines of the house and hatch to set them by</li>
           <li>Illustrated 26-step build manual and the full-size lines plan</li>
@@ -210,8 +216,8 @@
         <table class="spec-table">
           <tbody>
             <tr><th scope="row">Scale</th><td>1:48</td></tr>
-            <tr><th scope="row">Finished model</th><td>407 &times; 103 &times; 271 mm<br>16.0 &times; 4.0 &times; 10.7 in</td></tr>
-            <tr><th scope="row">Parts</th><td>141, laser-cut on 6 sheets, each engraved with its name</td></tr>
+            <tr><th scope="row">Finished model</th><td><span data-fact="seiner.size_mm">407 &times; 101 &times; 271</span> mm<br><span data-fact="seiner.size_in">16.0 &times; 4.0 &times; 10.7</span> in</td></tr>
+            <tr><th scope="row">Parts</th><td><span data-fact="seiner.parts">139</span>, laser-cut on <span data-fact="seiner.sheets">4</span> sheets, each engraved with its name</td></tr>
             <tr><th scope="row">Materials</th><td>1.5 mm poplar plywood backbone, frames and house; 0.8 mm basswood planking and bulwarks</td></tr>
             <tr><th scope="row">Construction</th><td>Plank on frame: 15 frames, 10 strakes a side, frame heads standing up as the bulwark stanchions</td></tr>
             <tr><th scope="row">Also in the box</th><td>A building stand, the 26-step manual and the lines plan</td></tr>

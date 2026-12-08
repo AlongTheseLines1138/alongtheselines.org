@@ -84,7 +84,7 @@ function buildViewer(fig) {
   scene.environmentIntensity = 1.0;       // the clearcoat's reflections lift the navy, as in the photos
   pmrem.dispose();
 
-  // The photo studio's lights (render_photos.py; render_photos_seiner.py's studio is the
+  // The photo studio's lights (render-studio-settings.toml; the seiner's studio is the
   // same, scaled up, so the directions hold for both boats), Blender (x, y, z) -> glTF
   // (x, z, -y), fixed to the boat, so turning her is walking round her in the studio.
   // Strengths are matched by eye to the painted hero photos the first frame replaces.

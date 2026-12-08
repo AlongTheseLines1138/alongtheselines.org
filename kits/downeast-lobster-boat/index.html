@@ -10,6 +10,7 @@
   <meta property="og:image" content="../../assets/img/renders/lobster-painted-hero.webp">
   <meta name="theme-color" content="#f3eee3" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1720" media="(prefers-color-scheme: dark)">
+  <script>/* a theme picked with the header switch; none: the browser's */try{var t=localStorage.getItem("atl-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../../assets/img/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
@@ -52,6 +53,11 @@
         Cart <span class="cart-count" data-cart-count data-count="0">0</span>
       </button>
     </nav>
+    <button class="theme-toggle" type="button" aria-pressed="false" data-theme-toggle>
+      <span class="visually-hidden">Dark mode</span>
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></g></svg>
+    </button>
   </div>
 </header>
 
@@ -120,10 +126,10 @@
 
         <div class="buy-price">
           <span class="price" data-price="lobster-plywood">$145</span>
-          <span class="what">Laser-cut plywood kit<small>12.4 in long finished &middot; intermediate &middot; 30 to 50 hours</small></span>
+          <span class="what">Laser-cut plywood kit<small><span data-fact="lobster.length_in">12.4</span> in long finished &middot; intermediate &middot; 30 to 50 hours</small></span>
         </div>
         <ul class="includes">
-          <li>129 laser-cut parts on 4 sheets of 1.5 mm poplar plywood and 0.8 mm basswood, with a stand to build her on</li>
+          <li><span data-fact="lobster.parts">176</span> laser-cut parts on <span data-fact="lobster.sheets">4</span> sheets of 1.5 mm poplar plywood and 0.8 mm basswood, with a stand to build her on</li>
           <li>Every part engraved with the name the manual uses</li>
           <li>The waterline and boot-top engraved to paint to, and a planked deck and cockpit sole</li>
           <li>Illustrated 23-step build manual and the full-size lines plan</li>
@@ -213,8 +219,8 @@
         <table class="spec-table">
           <tbody>
             <tr><th scope="row">Scale</th><td>1:36</td></tr>
-            <tr><th scope="row">Finished model</th><td>315 &times; 110 &times; 135 mm<br>12.4 &times; 4.3 &times; 5.3 in</td></tr>
-            <tr><th scope="row">Parts</th><td>129, laser-cut on 4 sheets, each engraved with its name</td></tr>
+            <tr><th scope="row">Finished model</th><td><span data-fact="lobster.size_mm">315 &times; 111 &times; 125</span> mm<br><span data-fact="lobster.size_in">12.4 &times; 4.4 &times; 4.9</span> in</td></tr>
+            <tr><th scope="row">Parts</th><td><span data-fact="lobster.parts">176</span>, laser-cut on <span data-fact="lobster.sheets">4</span> sheets, each engraved with its name</td></tr>
             <tr><th scope="row">Materials</th><td>1.5 mm poplar plywood backbone, frames and house; 0.8 mm basswood planking</td></tr>
             <tr><th scope="row">Construction</th><td>Plank on frame: 25 frames and a transom, 8 strakes a side</td></tr>
             <tr><th scope="row">Also in the box</th><td>A building stand, the 23-step manual and the lines plan</td></tr>

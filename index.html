@@ -10,6 +10,7 @@
   <meta property="og:image" content="assets/img/renders/lobster-painted-hero.webp">
   <meta name="theme-color" content="#f3eee3" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1720" media="(prefers-color-scheme: dark)">
+  <script>/* a theme picked with the header switch; none: the browser's */try{var t=localStorage.getItem("atl-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
@@ -53,6 +54,11 @@
         Cart <span class="cart-count" data-cart-count data-count="0">0</span>
       </button>
     </nav>
+    <button class="theme-toggle" type="button" aria-pressed="false" data-theme-toggle>
+      <span class="visually-hidden">Dark mode</span>
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></g></svg>
+    </button>
   </div>
 </header>
 
@@ -81,6 +87,27 @@
              alt="A finished Downeast lobster boat model with a navy hull, white boot stripe, red bottom paint, white trunk cabin and wheelhouse, mast and radar.">
         <div class="dim" aria-hidden="true">315 mm &middot; 12.4 in</div>
         <figcaption class="center">The Downeast Lobster Boat kit, painted by its builder. Kits come as bare wood.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Teaser film -->
+  <section class="section section--film" id="film" aria-labelledby="film-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Thirty seconds on the bench</p>
+        <h2 id="film-h">From flat sheets to a finished boat</h2>
+        <p>Every part of the lobster boat kit, from the backbone and frames to the last strake of planking, the deck, the paint and the fittings, going together in the order you'll build her.</p>
+      </div>
+      <figure class="teaser">
+        <video data-teaser muted loop playsinline preload="none" width="1920" height="1080"
+               poster="assets/img/renders/lobster-teaser-poster.webp"
+               aria-label="Thirty-second film of the Downeast Lobster Boat kit: the finished boat, its parts exploding apart and back together, the frames dropping onto the backbone, the planking, the deck and wheelhouse going on, the fittings being set, and the finished boat again. No sound.">
+          <source src="assets/video/lobster-teaser-720.mp4" type="video/mp4" media="(max-width: 800px)">
+          <source src="assets/video/lobster-teaser.mp4" type="video/mp4">
+        </video>
+        <button class="teaser-toggle" type="button" data-teaser-toggle aria-pressed="false" hidden>Pause</button>
+        <figcaption>The Downeast Lobster Boat kit, built in thirty seconds. <a href="kits/downeast-lobster-boat/index.html#film">Watch the whole two-minute build</a>.</figcaption>
       </figure>
     </div>
   </section>
@@ -173,7 +200,7 @@
           <div class="body">
             <span class="tag">Maine &middot; 36 ft workboat</span>
             <h3 class="mt-1"><a href="kits/downeast-lobster-boat/index.html">Downeast Lobster Boat</a></h3>
-            <p class="spec">1:36 &middot; 12.4 in long &middot; 129 parts &middot; 23 steps</p>
+            <p class="spec">1:36 &middot; <span data-fact="lobster.length_in">12.4</span> in long &middot; <span data-fact="lobster.parts">176</span> parts &middot; <span data-fact="lobster.steps">25</span> steps</p>
             <p class="lede">The boat the Maine coast built for itself: a sharp, flared bow, a long low cockpit and a wheelhouse open at the back so one person can steer and haul.</p>
             <ul>
               <li>Intermediate &middot; about 30 to 50 hours</li>
@@ -193,7 +220,7 @@
           <div class="body">
             <span class="tag">Puget Sound &middot; 64 ft, built 1925</span>
             <h3 class="mt-1"><a href="kits/gig-harbor-purse-seiner/index.html">Gig Harbor Purse Seiner</a></h3>
-            <p class="spec">1:48 &middot; 16.0 in long &middot; 141 parts &middot; 26 steps</p>
+            <p class="spec">1:48 &middot; <span data-fact="seiner.length_in">16.0</span> in long &middot; <span data-fact="seiner.parts">139</span> parts &middot; <span data-fact="seiner.steps">26</span> steps</p>
             <p class="lede">SHENANDOAH, a salmon seiner from Gig Harbor's Skansie yard, lofted from the lines the Historic American Engineering Record took off her.</p>
             <ul>
               <li>Intermediate to advanced &middot; about 45 to 70 hours</li>
