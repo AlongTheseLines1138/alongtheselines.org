@@ -9,7 +9,7 @@ window.ATL_CATALOG = {
       edition: "Laser-cut plywood kit",
       price: 145,
       scale: "1:36",
-      summary: "176 laser-cut, labelled parts in poplar plywood and basswood. 12.4 in long finished.",   // numbers: sync_kit_files.py
+      summary: "176 laser-cut, labelled parts in birch plywood. 12.4 in long finished.",   // numbers: sync_kit_files.py
       image: "assets/img/renders/lobster-laser-hero.webp",
       url: "kits/downeast-lobster-boat/index.html"
     },
@@ -18,7 +18,7 @@ window.ATL_CATALOG = {
       edition: "Laser-cut plywood kit",
       price: 185,
       scale: "1:48",
-      summary: "139 laser-cut, labelled parts in poplar plywood and basswood. 16.0 in long finished.",   // numbers: sync_kit_files.py
+      summary: "139 laser-cut, labelled parts in birch plywood. 16.0 in long finished.",   // numbers: sync_kit_files.py
       image: "assets/img/renders/seiner-laser-hero.webp",
       url: "kits/gig-harbor-purse-seiner/index.html"
     }
